@@ -1,0 +1,5 @@
+newmtl Ocean
+Kd 0.025 0.25 0.47
+
+newmtl Amber
+Kd 0.95 0.29 0.045

@@ -1,0 +1,24 @@
+mtllib octahedron.mtl
+o octahedron
+v 1 0 0
+v 0 0 -1
+v -1 0 0
+v 0 0 1
+v 0 1 0
+v 0 -1 0
+usemtl Ocean
+f 5 1 2
+usemtl Amber
+f 5 2 3
+usemtl Ocean
+f 5 3 4
+usemtl Amber
+f 5 4 1
+usemtl Amber
+f 6 2 1
+usemtl Ocean
+f 6 3 2
+usemtl Amber
+f 6 4 3
+usemtl Ocean
+f 6 1 4

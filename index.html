@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЛР 16. Материалы OBJ</title><link rel="stylesheet" href="style.css">
+<article>
+<header><h1><small>ЛР 16</small>Просмотр OBJ и MTL</h1>
+<label class="button">Открыть файлы<input type="file" id="open" multiple accept=".obj,.mtl"></label></header>
+<section>
+<canvas id="view" width="1360" height="752"></canvas>
+<aside><h2 id="fileName"></h2><p id="library"></p><div id="colors"></div>
+<div id="az"></div><div id="el"></div>
+<label class="check"><input type="checkbox" id="wire">Показать рёбра</label></aside></section>
+<footer><span id="counts"></span><span>Цвет по Kd, без освещения</span></footer>
+</article>
+<p class="hint">Для проверки выберите вместе oct_color.obj и octahedron.mtl из папки models. Для поворота перетащите модель мышью. Сразу после запуска открывается встроенный пример с той же геометрией и материалами.</p>
+<p id="error" class="error"></p>
+<script src="geometry.js"></script><script src="reader.js"></script><script src="view.js"></script>
+<script>
+const az=range("az","Поворот",-180,180,24), el=range("el","Наклон",-89,89,18);
+let mesh;
+function draw() {
+  az.show(); el.show();
+  render(mesh,+az.value,+el.value,$("wire").checked);
+}
+function load(name,files) {
+  mesh=readOBJ(files.get(name),files);
+  $("fileName").textContent=name;
+  $("library").textContent=mesh.library||"Без библиотеки";
+  $("counts").textContent="Вершин — "+mesh.v.length+"     /     Граней — "+mesh.f.length+"     /     Материалов — "+mesh.colors.size;
+  $("colors").replaceChildren();
+  for(const [key,rgb] of mesh.colors) {
+    const row=document.createElement("div");
+    const title=document.createElement("b"), dot=document.createElement("i");
+    dot.style.backgroundColor=colorRGB(rgb);
+    const count=mesh.materials.filter(c=>c===key).length;
+    title.append(dot,key+" · "+count+" из "+mesh.f.length+" граней");
+    const code=document.createElement("code");
+    code.textContent="Kd "+rgb.join(" ");
+    row.append(title,code);$("colors").append(row);
+  }
+  $("error").textContent="";draw();
+}
+$("wire").onchange=draw;
+$("open").onchange=async e=>{
+  try {
+    const files=new Map();
+    for(const file of e.target.files) files.set(file.name,await file.text());
+    const name=Array.from(files.keys()).find(n=>/\.obj$/i.test(n));
+    if(!name) throw Error("Выберите OBJ вместе с MTL");
+    load(name,files);
+  } catch(err) { $("error").textContent=err.message; }
+};
+drag(az,el);
+load("oct_color.obj",new Map([["oct_color.obj",paint(toOBJ(octahedron()))],["octahedron.mtl",mtlText]]));
+</script></html>
